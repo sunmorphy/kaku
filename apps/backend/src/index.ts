@@ -28,10 +28,8 @@ app.get('/robots.txt', (_req, res) => {
   res.send('User-agent: *\nDisallow: /');
 });
 
-app.use('/api/auth', express.json({ limit: '25mb' }));
-app.use('/api/auth', express.urlencoded({ extended: true, limit: '25mb' }));
-app.use('/api/categories', express.json({ limit: '25mb' }));
-app.use('/api/categories', express.urlencoded({ extended: true, limit: '25mb' }));
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 app.use('/api/auth', authRouter);
 app.use('/api/categories', categoriesRouter);

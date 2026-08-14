@@ -62,6 +62,7 @@ export interface Artwork {
   type: string;
   published: boolean;
   user_id?: number;
+  order?: number;
   created_at: string;
   updated_at: string;
   slug?: string | null;
@@ -83,6 +84,7 @@ export interface Project {
   type: string;
   published: boolean;
   user_id?: number;
+  order?: number;
   created_at: string;
   updated_at: string;
   slug?: string | null;
@@ -104,6 +106,7 @@ export interface Animation {
   description?: string | null;
   published: boolean;
   user_id?: number;
+  order?: number;
   created_at: string;
   updated_at: string;
   slug?: string | null;

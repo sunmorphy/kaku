@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { db } from '../db/connection';
 import { artworks, artworkCategories, categories } from '../db/schema';
-import { eq, or, and, inArray, exists, desc, count, SQL, ilike } from 'drizzle-orm';
+import { eq, or, and, inArray, exists, desc, asc, count, SQL, ilike } from 'drizzle-orm';
 import { upload } from '../middleware/upload';
 import { uploadToR2 } from '../services/r2';
 import { authenticateToken } from '../middleware/auth';
@@ -99,7 +99,7 @@ router.get('/', async (req, res) => {
       },
       limit,
       offset,
-      orderBy: [desc(artworks.created_at)]
+      orderBy: [asc(artworks.order), desc(artworks.created_at)]
     });
 
     const formattedData = artworksList.map(a => ({
@@ -192,7 +192,7 @@ router.get('/user/:userId', async (req, res) => {
       },
       limit,
       offset,
-      orderBy: [desc(artworks.created_at)]
+      orderBy: [asc(artworks.order), desc(artworks.created_at)]
     });
 
     const formattedData = artworksList.map(a => ({
@@ -286,7 +286,7 @@ router.get('/my', authenticateToken, async (req, res) => {
       },
       limit,
       offset,
-      orderBy: [desc(artworks.created_at)]
+      orderBy: [asc(artworks.order), desc(artworks.created_at)]
     });
 
     const formattedData = artworksList.map(a => ({
@@ -413,6 +413,36 @@ router.post('/', authenticateToken, upload.single('image'), async (req, res) => 
       error: 'Failed to create artwork',
       message: error instanceof Error ? error.message : 'Unknown error'
     });
+  }
+});
+
+import express from 'express';
+
+// Reorder Artworks
+router.put('/reorder', authenticateToken, express.json(), async (req, res) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      return res.status(401).json({ error: 'User ID not found in token' });
+    }
+
+    const items = req.body?.items;
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ error: 'items must be an array of { id, order }' });
+    }
+
+    for (const item of items) {
+      if (typeof item.id === 'number' && typeof item.order === 'number') {
+        await db.update(artworks)
+          .set({ order: item.order, updated_at: new Date() })
+          .where(and(eq(artworks.id, item.id), eq(artworks.user_id, userId)));
+      }
+    }
+
+    res.status(200).json({ message: 'Artworks reordered successfully' });
+  } catch (error) {
+    console.error('Error reordering artworks:', error);
+    res.status(500).json({ error: 'Failed to reorder artworks' });
   }
 });
 

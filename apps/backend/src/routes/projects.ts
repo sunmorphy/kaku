@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { db } from '../db/connection';
 import { projects, projectCategories, categories } from '../db/schema';
-import { eq, or, and, inArray, exists, desc, count, SQL, ilike } from 'drizzle-orm';
+import { eq, or, and, inArray, exists, desc, asc, count, SQL, ilike } from 'drizzle-orm';
 import { upload } from '../middleware/upload';
 import { uploadToR2 } from '../services/r2';
 import { authenticateToken } from '../middleware/auth';
@@ -99,7 +99,7 @@ router.get('/', async (req, res) => {
       },
       limit,
       offset,
-      orderBy: [desc(projects.created_at)]
+      orderBy: [asc(projects.order), desc(projects.created_at)]
     });
 
     const formattedData = projectsList.map(p => ({
@@ -192,7 +192,7 @@ router.get('/user/:userId', async (req, res) => {
       },
       limit,
       offset,
-      orderBy: [desc(projects.created_at)]
+      orderBy: [asc(projects.order), desc(projects.created_at)]
     });
 
     const formattedData = projectsList.map(p => ({
@@ -286,7 +286,7 @@ router.get('/my', authenticateToken, async (req, res) => {
       },
       limit,
       offset,
-      orderBy: [desc(projects.created_at)]
+      orderBy: [asc(projects.order), desc(projects.created_at)]
     });
 
     const formattedData = projectsList.map(p => ({
@@ -448,6 +448,36 @@ router.post('/', authenticateToken, upload.fields([
   } catch (error) {
     console.error('Error creating project:', error);
     res.status(500).json({ error: 'Failed to create project' });
+  }
+});
+
+import express from 'express';
+
+// Reorder Projects
+router.put('/reorder', authenticateToken, express.json(), async (req, res) => {
+  try {
+    const userId = req.user?.userId;
+    if (!userId) {
+      return res.status(401).json({ error: 'User ID not found in token' });
+    }
+
+    const items = req.body?.items;
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ error: 'items must be an array of { id, order }' });
+    }
+
+    for (const item of items) {
+      if (typeof item.id === 'number' && typeof item.order === 'number') {
+        await db.update(projects)
+          .set({ order: item.order, updated_at: new Date() })
+          .where(and(eq(projects.id, item.id), eq(projects.user_id, userId)));
+      }
+    }
+
+    res.status(200).json({ message: 'Projects reordered successfully' });
+  } catch (error) {
+    console.error('Error reordering projects:', error);
+    res.status(500).json({ error: 'Failed to reorder projects' });
   }
 });
 

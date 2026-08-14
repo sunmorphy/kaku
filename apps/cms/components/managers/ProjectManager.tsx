@@ -24,6 +24,8 @@ export default function ProjectManager() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<number[]>([])
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false)
+  const [draggedCardIndex, setDraggedCardIndex] = useState<number | null>(null)
+  const [isSavingOrder, setIsSavingOrder] = useState(false)
 
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 25
@@ -50,6 +52,47 @@ export default function ProjectManager() {
     open: false,
     projectId: null,
   })
+
+  const handleCardDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedCardIndex(index)
+    e.dataTransfer.effectAllowed = 'move'
+  }
+
+  const handleCardDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault()
+    if (draggedCardIndex === null || draggedCardIndex === index) return
+
+    const updatedProjects = [...projects]
+    const [draggedItem] = updatedProjects.splice(draggedCardIndex, 1)
+    updatedProjects.splice(index, 0, draggedItem)
+
+    setProjects(updatedProjects)
+    setDraggedCardIndex(index)
+  }
+
+  const handleCardDragEnd = async () => {
+    if (draggedCardIndex === null) return
+    setDraggedCardIndex(null)
+    await saveOrder(projects)
+  }
+
+  const saveOrder = async (currentItems: Project[]) => {
+    try {
+      setIsSavingOrder(true)
+      const items = currentItems.map((item, idx) => ({
+        id: item.id,
+        order: idx,
+      }))
+      await apiRequest('/projects/reorder', {
+        method: 'PUT',
+        body: JSON.stringify({ items }),
+      })
+    } catch (error) {
+      console.error('Failed to save project order:', error)
+    } finally {
+      setIsSavingOrder(false)
+    }
+  }
 
   useEffect(() => {
     Promise.all([fetchCategories()])
@@ -411,8 +454,15 @@ export default function ProjectManager() {
       <div className="mb-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Projects</h1>
-            <p className="text-gray-600 mt-2">Manage your project collections</p>
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Projects</h1>
+              {isSavingOrder && (
+                <span className="text-xs bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full animate-pulse">
+                  Saving order...
+                </span>
+              )}
+            </div>
+            <p className="text-gray-600 mt-2">Manage your project collections. Drag cards to reorder items.</p>
           </div>
           <div className="flex gap-2">
             <Button onClick={() => setShowCreateForm(true)} className="w-full sm:w-auto">
@@ -781,12 +831,17 @@ export default function ProjectManager() {
         ) :
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 md:gap-4">
-              {projects.map((project) => (
+              {projects.map((project, index) => (
                 <ProjectCard
                   key={project.id}
                   project={project}
                   onEdit={startEdit}
                   onDelete={showDeleteDialog}
+                  draggable={true}
+                  onDragStart={(e) => handleCardDragStart(e, index)}
+                  onDragOver={(e) => handleCardDragOver(e, index)}
+                  onDragEnd={handleCardDragEnd}
+                  isDragging={draggedCardIndex === index}
                 />
               ))}
             </div>

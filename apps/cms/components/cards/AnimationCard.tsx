@@ -1,25 +1,58 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Edit3, Trash2 } from 'lucide-react'
+import { Edit3, Trash2, GripVertical } from 'lucide-react'
 import { Animation } from '@/types'
 
 interface AnimationCardProps {
     animation: Animation
     onEdit: (animation: Animation) => void
     onDelete: (id: number) => void
+    draggable?: boolean
+    onDragStart?: (e: React.DragEvent) => void
+    onDragOver?: (e: React.DragEvent) => void
+    onDragLeave?: (e: React.DragEvent) => void
+    onDrop?: (e: React.DragEvent) => void
+    onDragEnd?: (e: React.DragEvent) => void
+    isDragging?: boolean
 }
 
-export function AnimationCard({ animation, onEdit, onDelete }: AnimationCardProps) {
+export function AnimationCard({
+    animation,
+    onEdit,
+    onDelete,
+    draggable = false,
+    onDragStart,
+    onDragOver,
+    onDragLeave,
+    onDrop,
+    onDragEnd,
+    isDragging = false,
+}: AnimationCardProps) {
     return (
-        <Card className="overflow-hidden">
-            <div className="aspect-video bg-gray-100 relative">
+        <Card
+            draggable={draggable}
+            onDragStart={onDragStart}
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
+            onDrop={onDrop}
+            onDragEnd={onDragEnd}
+            className={`overflow-hidden transition-all duration-150 ${
+                draggable ? 'cursor-grab active:cursor-grabbing hover:shadow-md' : ''
+            } ${isDragging ? 'opacity-40 border-dashed border-primary ring-2 ring-primary/50' : ''}`}
+        >
+            <div className="aspect-video bg-gray-100 relative group">
+                {draggable && (
+                    <div className="absolute top-2 left-2 bg-black/60 hover:bg-black/80 text-white p-1 rounded-md backdrop-blur-sm z-10 cursor-grab active:cursor-grabbing transition-colors">
+                        <GripVertical className="w-4 h-4" />
+                    </div>
+                )}
                 <div className="absolute top-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm z-10">
                     {animation.batch_video_path.length} video{animation.batch_video_path.length > 1 ? 's' : ''}
                 </div>
                 <img
                     src={animation.cover_image_path ? animation.cover_image_path : '/no-cover.svg'}
                     alt={animation.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover pointer-events-none"
                     onError={(e) => {
                         e.currentTarget.src = '/no-cover.svg'
                     }}

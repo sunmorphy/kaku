@@ -38,6 +38,7 @@ export const artworks = pgTable('artworks', {
   published: boolean('published').default(true).notNull(),
   user_id: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   slug: text('slug').unique(),
+  order: integer('order').default(0).notNull(),
   created_at: timestamp('created_at', { mode: 'date' }).defaultNow(),
   updated_at: timestamp('updated_at', { mode: 'date' }).defaultNow(),
 });
@@ -53,6 +54,7 @@ export const projects = pgTable('projects', {
   user_id: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   slug: text('slug').unique(),
   cover_image_path: text('cover_image_path'),
+  order: integer('order').default(0).notNull(),
   created_at: timestamp('created_at', { mode: 'date' }).defaultNow(),
   updated_at: timestamp('updated_at', { mode: 'date' }).defaultNow(),
 });
@@ -67,6 +69,7 @@ export const animations = pgTable('animations', {
   user_id: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   slug: text('slug').unique(),
   cover_image_path: text('cover_image_path'),
+  order: integer('order').default(0).notNull(),
   created_at: timestamp('created_at', { mode: 'date' }).defaultNow(),
   updated_at: timestamp('updated_at', { mode: 'date' }).defaultNow(),
 });
