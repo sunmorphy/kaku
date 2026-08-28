@@ -6,14 +6,14 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'media.rahmadwin.art',
+        hostname: 'media.rahmadwin.me',
         port: '',
         pathname: '/**',
       },
       {
         // Backend image host
         protocol: "https",
-        hostname: "api.rahmadwin.art",
+        hostname: "api.rahmadwin.me",
       },
       {
         // Allow any remaining CDN / object-storage URLs
