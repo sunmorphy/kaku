@@ -14,7 +14,7 @@ export default function Header() {
 
   return (
     <div className="flex flex-col gap-8 w-full items-center p-8">
-      <Link href="/" className="w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl">
+      <Link href="/" className="w-full sm:max-w-xs md:max-w-sm lg:max-w-md">
         <Image
           src="https://media.rahmadwin.me/kaku/kakushigoto.png"
           alt="Logo"
