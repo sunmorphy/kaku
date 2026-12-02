@@ -93,16 +93,6 @@ export default async function PortfolioDetail({ params }: Props) {
 
         {/* Images */}
         <div className="space-y-8 mt-24">
-          {/* Cover Image */}
-          {project.cover_image_path && (
-            <div className="w-full rounded-lg overflow-hidden bg-gray-100">
-              <img
-                src={project.cover_image_path}
-                alt={`${project.title} - Cover`}
-                className="w-full h-auto object-contain"
-              />
-            </div>
-          )}
           {/* Project Images */}
           {project.batch_image_path?.map((imagePath, index) => (
             <div key={index} className="w-full rounded-lg overflow-hidden bg-gray-100">
