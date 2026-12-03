@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next'
 import { getProjects, getAnimations } from './lib/api'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rahmadwin.art'
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!
 
   const staticEntries: MetadataRoute.Sitemap = [
     {
@@ -19,6 +19,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/portfolio`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/animations`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.9,

@@ -11,32 +11,36 @@ export default function StructuredData({ data }: StructuredDataProps) {
   );
 }
 
-export const personSchema = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Rahma Dwin",
-  "alternateName": ["Rahma Dwin", "Rahma Dwi Nanda", "Kaku"],
-  "jobTitle": "2D Artist",
-  "url": process.env.NEXT_PUBLIC_SITE_URL,
-  "mainEntityOfPage": process.env.NEXT_PUBLIC_SITE_URL,
-  "sameAs": [
-    // These will be populated dynamically from profile data
-  ],
-  "description": "A 2D artist",
-  "knowsAbout": ["2D Art", "Digital Art", "Traditional Art", "Artwork", "Animation", "Anime", "Sketch", "Illustration", "Painting"],
-  "hasOccupation": {
-    "@type": "Occupation",
-    "name": "2D Artist"
-  }
-};
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+
+export function createPersonSchema(sameAs: string[] = []) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Rahma Dwin",
+    "alternateName": ["Rahma Dwin", "Rahma Dwi Nanda", "Kaku"],
+    "jobTitle": "2D Artist",
+    "url": siteUrl,
+    "mainEntityOfPage": siteUrl,
+    ...(sameAs.length > 0 ? { "sameAs": sameAs } : {}),
+    "description": "2D Artist | Character Visdev",
+    "knowsAbout": ["2D Art", "Digital Art", "Traditional Art", "Artwork", "Animation", "Anime", "Sketch", "Illustration", "Painting"],
+    "hasOccupation": {
+      "@type": "Occupation",
+      "name": "2D Artist"
+    }
+  };
+}
+
+export const personSchema = createPersonSchema();
 
 export const websiteSchema = {
   "@context": "https://schema.org",
-  "@type": "Website",
+  "@type": "WebSite",
   "name": "Rahma Dwin Portfolio",
   "alternateName": ["Rahma Dwin", "Rahma", "Kaku", "Portfolio"],
-  "url": process.env.NEXT_PUBLIC_SITE_URL,
-  "description": "Rahma Dwin's portfolio.",
+  "url": siteUrl,
+  "description": "2D Artist | Character Visdev",
   "author": {
     "@type": "Person",
     "name": "Rahma Dwin"

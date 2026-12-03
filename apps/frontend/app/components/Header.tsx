@@ -17,8 +17,7 @@ export default function Header() {
       <Link href="/" className="w-full sm:max-w-xs md:max-w-sm lg:max-w-md">
         <Image
           src="https://media.rahmadwin.me/kaku/kakushigoto.png"
-          alt="Logo"
-          loading="lazy"
+          alt="Rahma Dwin logo"
           width={3508}
           height={729}
           className="w-full h-full object-cover"

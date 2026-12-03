@@ -12,19 +12,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const animation = await getAnimation(resolvedParams.slug);
 
   if (animation) {
+    const description = animation.description || `Watch ${animation.title} on my portfolio.`;
+    const ogImage = animation.cover_image_path || '/og.png';
     return {
-      title: `${animation.title} | Rahma Dwin`,
-      description: animation.description || `Watch ${animation.title} on Rahma Dwin's portfolio.`,
+      title: animation.title,
+      description,
+      alternates: {
+        canonical: `/animations/${resolvedParams.slug}`,
+      },
       openGraph: {
         title: `${animation.title} | Rahma Dwin`,
-        description: animation.description || `Watch ${animation.title} on Rahma Dwin's portfolio.`,
-        images: animation.cover_image_path || '',
-      }
+        description,
+        url: `/animations/${resolvedParams.slug}`,
+        images: [ogImage],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${animation.title} | Rahma Dwin`,
+        description,
+        images: [ogImage],
+      },
     };
   }
 
   return {
-    title: 'Animation Details | Rahma Dwin',
+    title: 'Animation Details',
     description: "Rahma Dwin's portfolio."
   };
 }

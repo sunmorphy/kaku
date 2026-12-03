@@ -13,19 +13,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const project = await getProject(slug);
   if (project) {
+    const description = project.description || `View ${project.title} on my portfolio.`;
+    const ogImage = project.cover_image_path || project.batch_image_path?.[0] || '/og.png';
     return {
-      title: `${project.title} | Rahma Dwin`,
-      description: project.description || `View ${project.title} on Rahma Dwin's portfolio.`,
+      title: project.title,
+      description,
+      alternates: {
+        canonical: `/portfolio/${slug}`,
+      },
       openGraph: {
         title: `${project.title} | Rahma Dwin`,
-        description: project.description || `View ${project.title} on Rahma Dwin's portfolio.`,
-        images: project.cover_image_path || (project.batch_image_path?.[0]) || '',
-      }
+        description,
+        url: `/portfolio/${slug}`,
+        type: 'article',
+        images: [ogImage],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${project.title} | Rahma Dwin`,
+        description,
+        images: [ogImage],
+      },
     };
   }
 
   return {
-    title: 'Project Details | Rahma Dwin',
+    title: 'Project Details',
     description: "Rahma Dwin's portfolio."
   };
 }
